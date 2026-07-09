@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventaire de caisse — Edgard Opticiens</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F5F4EF;color:#1a1a18;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:1rem}
+.gold{color:#B8982A}
+.header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:white;border-radius:12px;border:0.5px solid #e5e3da;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.logo{font-size:17px;font-weight:500;letter-spacing:1px}
+.date-badge{font-size:12px;color:#5F5E5A;background:#F1EFE8;padding:4px 10px;border-radius:20px}
+.section-title{font-size:18px;font-weight:500;margin-bottom:1rem}
+.magasin-block{background:white;border:1px solid #B8982A;border-radius:12px;padding:12px 1.25rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:12px}
+.magasin-alert{background:#FCEBEB;border-radius:8px;padding:8px 12px;margin-bottom:1rem;font-size:12px;color:#791F1F;display:flex;align-items:center;gap:8px}
+.card{background:white;border:0.5px solid #e5e3da;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.card-title{font-size:12px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.warn{background:#FAECE7;border-radius:8px;padding:10px 12px;font-size:12px;color:#712B13;display:flex;gap:8px;line-height:1.6;margin-bottom:1rem}
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.money-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#F5F4EF;border-radius:8px}
+.money-label{font-size:13px;color:#5F5E5A;flex:1}
+.money-val{font-size:13px;font-weight:500;min-width:60px;text-align:right}
+.money-input{width:56px;text-align:right;font-size:13px;padding:4px 6px;border:0.5px solid #d3d1c7;border-radius:8px;background:white}
+.totals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.total-card{background:#F5F4EF;border-radius:8px;padding:10px;text-align:center}
+.total-lbl{font-size:11px;color:#888780;margin-bottom:4px}
+.total-val{font-size:18px;font-weight:500}
+.total-val.ok{color:#3B6D11}
+.total-val.bad{color:#A32D2D}
+.sig-block{border:0.5px solid #d3d1c7;border-radius:8px;padding:12px 14px;margin-bottom:1rem}
+.sig-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sig-row:last-child{margin-bottom:0;align-items:flex-start}
+.sig-label{font-size:13px;color:#888780;min-width:110px;flex-shrink:0}
+.sig-text{font-size:13px}
+.canvas-wrap{border:1.5px dashed #d3d1c7;border-radius:8px;background:#F5F4EF;position:relative;overflow:hidden;margin-bottom:6px}
+canvas{display:block;cursor:crosshair;touch-action:none;width:100%;height:90px}
+.sig-actions{display:flex;justify-content:space-between;align-items:center}
+.btn-primary{width:100%;padding:10px;background:#B8982A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity 0.15s;margin-bottom:8px}
+.btn-primary:hover{opacity:0.85}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed}
+.btn-outline{padding:7px 14px;background:none;border:0.5px solid #d3d1c7;border-radius:8px;font-size:13px;cursor:pointer;color:#5F5E5A;display:inline-flex;align-items:center;gap:6px;transition:background 0.15s}
+.btn-outline:hover{background:#F5F4EF}
+.confirm-box{background:#EAF3DE;border-radius:8px;padding:10px 12px;font-size:13px;color:#3B6D11;display:none;align-items:center;gap:10px;margin-top:8px}
+.error-box{background:#FAECE7;border-radius:8px;padding:10px 12px;font-size:13px;color:#712B13;display:none;align-items:center;gap:10px;margin-top:8px}
+.save-notice{font-size:11px;color:#888780;text-align:center;margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.form-zone{position:relative}
+.form-zone.locked .lockable{opacity:0.35;pointer-events:none;user-select:none}
+.lock-overlay{display:none;align-items:center;gap:10px;background:white;border:1px dashed #d3d1c7;border-radius:12px;padding:1.25rem;margin-bottom:1rem;font-size:13px;color:#5F5E5A}
+.form-zone.locked .lock-overlay{display:flex}
+.info-note{background:#FAEEDA;border-radius:8px;padding:10px 12px;font-size:12px;color:#633806;line-height:1.6;margin-bottom:1rem;display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo"><span class="gold">EDGARD</span> OPTICIENS</div>
+    <span class="date-badge" id="date-badge"></span>
+  </div>
+
+  <div class="magasin-block">
+    <i class="ti ti-store" style="font-size:20px;color:#B8982A;flex-shrink:0"></i>
+    <div style="flex:1">
+      <div style="font-size:11px;color:#888780;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Nom du magasin <span style="color:#A32D2D">*</span></div>
+      <select id="nom-magasin" onchange="onMagasinChange()" style="width:100%;font-size:15px;font-weight:500;border:none;background:transparent;color:#1a1a18;outline:none;padding:0;cursor:pointer;appearance:auto">
+      <option value="">— Sélectionner votre magasin —</option>
+      <option>ANGO</option>
+      <option>BIARRO</option>
+      <option>BORDO</option>
+      <option>CAENPO</option>
+      <option>GIRO</option>
+      <option>HAVRO</option>
+      <option>JISAM-Adulte</option>
+      <option>JISAM-Enfant</option>
+      <option>LYONO</option>
+      <option>MANSO</option>
+      <option>MARSEILLO</option>
+      <option>NANCEO</option>
+      <option>NANTO</option>
+      <option>NICEO</option>
+      <option>ORLO</option>
+      <option>REIMO</option>
+      <option>STRABO</option>
+      <option>TURO-Adulte</option>
+      <option>TURO-Enfant</option>
+    </select>
+    </div>
+  </div>
+  <div class="magasin-alert" id="magasin-alert">
+    <i class="ti ti-lock" style="font-size:14px;flex-shrink:0"></i>
+    <span>Veuillez sélectionner votre magasin pour accéder au formulaire.</span>
+  </div>
+
+  <div class="section-title">Inventaire de caisse</div>
+
+  <div class="form-zone locked" id="form-zone">
+
+    <div class="lock-overlay lockable" style="display:none" id="lock-overlay-msg"></div>
+
+    <div class="lockable">
+      <div style="font-size:13px;color:#5F5E5A;line-height:1.7;margin-bottom:1rem;padding:0 0.25rem">
+        L'objectif de cet inventaire est de vérifier que le total des espèces physiques présentes en magasin correspond exactement au solde théorique affiché dans Optimum. Tout écart doit être justifié.
+      </div>
+      <div class="warn">
+        <i class="ti ti-alert-triangle" style="font-size:18px;flex-shrink:0;margin-top:1px"></i>
+        <span><strong>Rappel :</strong> vous devez compter <strong>toutes</strong> les espèces physiques en magasin — c'est-à-dire le <strong>tiroir caisse</strong> + le <strong>dépôt</strong>. N'oubliez pas le dépôt !</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-ticket" style="font-size:15px"></i>Billets</div>
+        <div class="money-grid">
+          <div class="money-row"><span class="money-label">× 500 €</span><input class="money-input" type="number" min="0" value="0" id="b500" oninput="calc()"><span class="money-val" id="v500">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 200 €</span><input class="money-input" type="number" min="0" value="0" id="b200" oninput="calc()"><span class="money-val" id="v200">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 100 €</span><input class="money-input" type="number" min="0" value="0" id="b100" oninput="calc()"><span class="money-val" id="v100">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 50 €</span><input class="money-input" type="number" min="0" value="0" id="b50" oninput="calc()"><span class="money-val" id="v50">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 20 €</span><input class="money-input" type="number" min="0" value="0" id="b20" oninput="calc()"><span class="money-val" id="v20">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 10 €</span><input class="money-input" type="number" min="0" value="0" id="b10" oninput="calc()"><span class="money-val" id="v10">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 5 €</span><input class="money-input" type="number" min="0" value="0" id="b5" oninput="calc()"><span class="money-val" id="v5">0,00 €</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-coin" style="font-size:15px"></i>Pièces</div>
+        <div class="money-grid">
+          <div class="money-row"><span class="money-label">× 2 €</span><input class="money-input" type="number" min="0" value="0" id="p200" oninput="calc()"><span class="money-val" id="vp200">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 1 €</span><input class="money-input" type="number" min="0" value="0" id="p100" oninput="calc()"><span class="money-val" id="vp100">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,50 €</span><input class="money-input" type="number" min="0" value="0" id="p50" oninput="calc()"><span class="money-val" id="vp50">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,20 €</span><input class="money-input" type="number" min="0" value="0" id="p20" oninput="calc()"><span class="money-val" id="vp20">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,10 €</span><input class="money-input" type="number" min="0" value="0" id="p10" oninput="calc()"><span class="money-val" id="vp10">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,05 €</span><input class="money-input" type="number" min="0" value="0" id="p5" oninput="calc()"><span class="money-val" id="vp5">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,02 €</span><input class="money-input" type="number" min="0" value="0" id="p2" oninput="calc()"><span class="money-val" id="vp2">0,00 €</span></div>
+          <div class="money-row"><span class="money-label">× 0,01 €</span><input class="money-input" type="number" min="0" value="0" id="p1" oninput="calc()"><span class="money-val" id="vp1">0,00 €</span></div>
+        </div>
+      </div>
+
+      <div class="totals-grid">
+        <div class="total-card"><div class="total-lbl">Total compté</div><div class="total-val" id="tot-compte">0,00 €</div></div>
+        <div style="background:#F5F4EF;border:1px solid #B8982A;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:#888780;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Solde Optimum</div>
+          <div style="display:flex;align-items:baseline;justify-content:center;gap:2px">
+            <input type="text" id="tot-optimum" oninput="calc()" placeholder="0,00" style="font-size:18px;font-weight:500;color:#1a1a18;text-align:right;border:none;background:transparent;width:80px;outline:none;padding:0">
+            <span style="font-size:18px;font-weight:500;color:#1a1a18">€</span>
+          </div>
+        </div>
+        <div class="total-card"><div class="total-lbl">Écart</div><div class="total-val" id="tot-ecart">—</div></div>
+      </div>
+
+      <div class="info-note">
+        <i class="ti ti-info-circle" style="font-size:15px;flex-shrink:0"></i>
+        <span>Le solde Optimum se trouve dans le module Caisse &gt; Clôture du logiciel Optimum.</span>
+      </div>
+
+      <div class="warn" id="warn-ecart" style="display:none">
+        <div style="width:100%">
+          <div style="display:flex;gap:8px;margin-bottom:8px"><i class="ti ti-alert-triangle" style="font-size:16px;flex-shrink:0;margin-top:1px"></i><span>Écart détecté — tout écart doit être justifié au centime près.</span></div>
+          <textarea id="ecart-comment" placeholder="Indiquez la raison de l'écart…" rows="2" style="width:100%;font-size:12px;padding:6px 8px;border:0.5px solid #d3d1c7;border-radius:6px;background:white;color:#1a1a18;resize:vertical"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><i class="ti ti-writing" style="font-size:15px"></i>Signature du directeur / directrice</div>
+        <div class="sig-block">
+          <div class="sig-row"><span class="sig-label">Nom</span><input type="text" id="sig-nom" placeholder="Prénom Nom" style="flex:1;font-size:13px;border:0.5px solid #d3d1c7;border-radius:6px;padding:4px 8px" oninput="checkReady()"></div>
+          <div class="sig-row"><span class="sig-label">Date</span><span class="sig-text" id="sig-date"></span></div>
+          <div class="sig-row">
+            <span class="sig-label" style="margin-top:4px">Signature</span>
+            <div style="flex:1">
+              <div class="canvas-wrap"><canvas id="sig-canvas" width="400" height="90"></canvas></div>
+              <div class="sig-actions">
+                <span style="font-size:11px;color:#888780">Signez à la souris ou au doigt</span>
+                <button class="btn-outline" onclick="clearSig()" style="padding:4px 10px;font-size:12px"><i class="ti ti-trash" style="font-size:13px"></i> Effacer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btn-pdf" disabled onclick="generatePDF()" style="background:#444441"><i class="ti ti-file-download" style="font-size:16px"></i> Générer et afficher le PDF</button>
+        <button class="btn-primary" id="btn-valider" disabled onclick="validateCaisse()"><i class="ti ti-send" style="font-size:16px"></i> Valider et envoyer à la comptabilité</button>
+        <div class="confirm-box" id="conf-ok"><i class="ti ti-circle-check" style="font-size:18px"></i><span id="conf-ok-txt">Envoyé avec succès.</span></div>
+        <div class="error-box" id="conf-err"><i class="ti ti-alert-circle" style="font-size:18px"></i><span id="conf-err-txt">Erreur d'envoi.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="save-notice"><i class="ti ti-device-floppy" style="font-size:14px"></i> Progression sauvegardée automatiquement sur cet ordinateur</div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURATION N8N
+   Remplacez la valeur ci-dessous par l'URL du Webhook n8n
+   (nœud "Webhook", méthode POST) qui recevra les données du
+   formulaire au format JSON. Tant que cette valeur commence
+   par "REMPLACER", l'envoi webhook est simplement ignoré
+   (le PDF continue de fonctionner normalement).
+   ============================================================ */
+const WEBHOOK_URL = "https://edgard-opticiens.app.n8n.cloud/webhook/cloture-caisse";
+
+const BL=[{id:'b500',v:500},{id:'b200',v:200},{id:'b100',v:100},{id:'b50',v:50},{id:'b20',v:20},{id:'b10',v:10},{id:'b5',v:5}];
+const PC=[{id:'p200',v:2},{id:'p100',v:1},{id:'p50',v:0.5},{id:'p20',v:0.2},{id:'p10',v:0.1},{id:'p5',v:0.05},{id:'p2',v:0.02},{id:'p1',v:0.01}];
+
+function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+
+function todayStr(){return new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});}
+
+function getNomMagasin(){
+  try{return localStorage.getItem('edgard_nom_magasin')||'';}catch(e){return '';}
+}
+function setNomMagasin(nom){
+  try{localStorage.setItem('edgard_nom_magasin',nom);}catch(e){}
+}
+
+function onMagasinChange(){
+  const nom=document.getElementById('nom-magasin').value;
+  setNomMagasin(nom);
+  updateLockState();
+  checkReady();
+}
+
+function updateLockState(){
+  const nom=getNomMagasin();
+  const locked=!nom;
+  const zone=document.getElementById('form-zone');
+  const alertEl=document.getElementById('magasin-alert');
+  const overlay=document.getElementById('lock-overlay-msg');
+  zone.classList.toggle('locked',locked);
+  alertEl.style.display=locked?'flex':'none';
+  overlay.innerHTML=locked?'<i class="ti ti-lock" style="font-size:18px;color:#B8982A"></i><span>Sélectionnez votre magasin ci-dessus pour déverrouiller le formulaire.</span>':'';
+}
+
+function calc(){
+  let t=0;
+  BL.forEach(b=>{const n=parseInt(document.getElementById(b.id).value)||0;const v=n*b.v;t+=v;document.getElementById('v'+b.id.replace('b','')).textContent=fmt(v);});
+  PC.forEach(p=>{const n=parseInt(document.getElementById(p.id).value)||0;const v=Math.round(n*p.v*100)/100;t+=v;document.getElementById('vp'+p.id.replace('p','')).textContent=fmt(v);});
+  t=Math.round(t*100)/100;
+  document.getElementById('tot-compte').textContent=fmt(t);
+  const optRaw=document.getElementById('tot-optimum').value.replace(',','.');
+  const opt=parseFloat(optRaw);
+  const el=document.getElementById('tot-ecart');
+  if(!isNaN(opt)){const e=Math.round((t-opt)*100)/100;el.textContent=(e>=0?'+':'')+fmt(e);el.className='total-val '+(e===0?'ok':'bad');document.getElementById('warn-ecart').style.display=e!==0?'flex':'none';}
+  else{el.textContent='—';el.className='total-val';document.getElementById('warn-ecart').style.display='none';}
+  saveCaisse();
+  checkReady();
+}
+
+function saveCaisse(){
+  try{
+    const d={};
+    [...BL,...PC].forEach(x=>{d[x.id]=document.getElementById(x.id).value;});
+    d.opt=document.getElementById('tot-optimum').value;
+    d.ecartComment=document.getElementById('ecart-comment')?document.getElementById('ecart-comment').value:'';
+    d.sigNom=document.getElementById('sig-nom').value;
+    localStorage.setItem('edgard_caisse',JSON.stringify(d));
+  }catch(e){}
+}
+
+function restoreCaisse(){
+  try{
+    const d=JSON.parse(localStorage.getItem('edgard_caisse')||'{}');
+    Object.keys(d).forEach(k=>{const el=document.getElementById(k);if(el)el.value=d[k];});
+    if(d.opt)document.getElementById('tot-optimum').value=d.opt;
+    if(d.ecartComment&&document.getElementById('ecart-comment'))document.getElementById('ecart-comment').value=d.ecartComment;
+    if(d.sigNom)document.getElementById('sig-nom').value=d.sigNom;
+  }catch(e){}
+}
+
+function isSigEmpty(){
+  const canvas=document.getElementById('sig-canvas');
+  const ctx=canvas.getContext('2d');
+  const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  for(let i=3;i<data.length;i+=4){if(data[i]!==0)return false;}
+  return true;
+}
+
+function checkReady(){
+  const magasin=getNomMagasin();
+  const nom=document.getElementById('sig-nom').value.trim();
+  const opt=document.getElementById('tot-optimum').value.trim();
+  const ready=!!(magasin&&nom&&opt);
+  document.getElementById('btn-pdf').disabled=!ready;
+  document.getElementById('btn-valider').disabled=!ready;
+}
+
+function generatePDF(){
+  const magasin=getNomMagasin();
+  const nom=document.getElementById('sig-nom').value.trim();
+  const date=document.getElementById('sig-date').textContent;
+  const compte=document.getElementById('tot-compte').textContent;
+  const optimum=document.getElementById('tot-optimum').value;
+  const ecart=document.getElementById('tot-ecart').textContent;
+  const ecartComment=document.getElementById('ecart-comment')?document.getElementById('ecart-comment').value:'';
+  const canvas=document.getElementById('sig-canvas');
+  const sigData=canvas.toDataURL('image/png');
+
+  const BLnames=[['500 €','b500'],['200 €','b200'],['100 €','b100'],['50 €','b50'],['20 €','b20'],['10 €','b10'],['5 €','b5']];
+  const PCnames=[['2 €','p200'],['1 €','p100'],['0,50 €','p50'],['0,20 €','p20'],['0,10 €','p10'],['0,05 €','p5'],['0,02 €','p2'],['0,01 €','p1']];
+
+  let billets='',pieces='';
+  BLnames.forEach(([lbl,id])=>{const n=document.getElementById(id).value||'0';const v=document.getElementById('v'+id.replace('b','')).textContent;billets+=`<tr><td>Billets × ${lbl}</td><td style="text-align:center">${n}</td><td style="text-align:right">${v}</td></tr>`;});
+  PCnames.forEach(([lbl,id])=>{const n=document.getElementById(id).value||'0';const v=document.getElementById('vp'+id.replace('p','')).textContent;pieces+=`<tr><td>Pièces × ${lbl}</td><td style="text-align:center">${n}</td><td style="text-align:right">${v}</td></tr>`;});
+
+  const ecartRow=ecart!=='—'&&ecart!=='+0,00 €'&&ecart!=='0,00 €'?`<tr style="color:#A32D2D"><td colspan="2"><strong>Commentaire écart :</strong> ${ecartComment||'—'}</td></tr>`:'';
+
+  const pdfHtml=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Inventaire caisse</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:12px;color:#1a1a18;padding:20px;max-width:700px;margin:0 auto}
+    .logo{font-size:22px;font-weight:bold;letter-spacing:2px;color:#B8982A;text-align:center;margin-bottom:4px}
+    .subtitle{text-align:center;font-size:13px;color:#666;margin-bottom:20px}
+    table{width:100%;border-collapse:collapse;margin-bottom:14px}
+    th{background:#F5F4EF;padding:6px 10px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border:0.5px solid #e0ddd6}
+    td{padding:5px 10px;border:0.5px solid #e0ddd6}
+    .section{font-weight:bold;font-size:12px;color:#B8982A;margin:12px 0 6px;text-transform:uppercase;letter-spacing:0.5px}
+    .totals{background:#F5F4EF;padding:12px;border-radius:6px;margin-bottom:14px}
+    .total-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+    .total-row.ecart{color:#A32D2D;font-weight:bold}
+    .sig-section{border:1px solid #d3d1c7;border-radius:8px;padding:14px;margin-top:14px}
+    .sig-line{display:flex;gap:20px;margin-bottom:10px;font-size:12px}
+    .sig-key{color:#888;min-width:80px}
+    .sig-val{font-weight:500}
+    @media print{body{padding:10px}}
+  </style>
+  </head><body>
+  <div class="logo">EDGARD OPTICIENS</div>
+  <div class="subtitle">Inventaire de caisse</div>
+  ${magasin?`<div style="text-align:center;font-size:14px;font-weight:bold;margin-bottom:16px">Magasin : ${magasin}</div>`:''}
+  <div class="section">Billets</div>
+  <table><thead><tr><th>Coupure</th><th style="text-align:center">Quantité</th><th style="text-align:right">Montant</th></tr></thead><tbody>${billets}</tbody></table>
+  <div class="section">Pièces</div>
+  <table><thead><tr><th>Coupure</th><th style="text-align:center">Quantité</th><th style="text-align:right">Montant</th></tr></thead><tbody>${pieces}</tbody></table>
+  <div class="totals">
+    <div class="total-row"><span>Total compté</span><strong>${compte}</strong></div>
+    <div class="total-row"><span>Solde Optimum</span><strong>${optimum?optimum+' €':'—'}</strong></div>
+    <div class="total-row ${ecart!=='—'&&ecart!=='+0,00 €'?'ecart':''}"><span>Écart</span><strong>${ecart}</strong></div>
+    ${ecartRow}
+  </div>
+  <div class="sig-section">
+    <div style="font-weight:500;font-size:13px;margin-bottom:10px">Signature du directeur / directrice</div>
+    <div class="sig-line"><span class="sig-key">Nom</span><span class="sig-val">${nom}</span></div>
+    <div class="sig-line"><span class="sig-key">Date</span><span class="sig-val">${date}</span></div>
+    <div class="sig-line" style="align-items:flex-start"><span class="sig-key">Signature</span><img src="${sigData}" style="height:60px;border:0.5px solid #e0ddd6;border-radius:4px"></div>
+  </div>
+  <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`;
+
+  const w=window.open('','_blank','width=800,height=700');
+  w.document.write(pdfHtml);
+  w.document.close();
+}
+
+function buildPayload(){
+  const billets={},pieces={};
+  BL.forEach(b=>{billets[b.v]=parseInt(document.getElementById(b.id).value)||0;});
+  PC.forEach(p=>{pieces[p.v]=parseInt(document.getElementById(p.id).value)||0;});
+  const optRaw=document.getElementById('tot-optimum').value.replace(',','.');
+  const compteRaw=document.getElementById('tot-compte').textContent.replace(/[^\d,.-]/g,'').replace(',','.');
+  return {
+    magasin:getNomMagasin(),
+    date_cloture:new Date().toISOString().slice(0,10),
+    date_signature:document.getElementById('sig-date').textContent,
+    signataire:document.getElementById('sig-nom').value.trim(),
+    billets,
+    pieces,
+    total_compte:parseFloat(compteRaw)||0,
+    solde_optimum:parseFloat(optRaw)||null,
+    ecart:document.getElementById('tot-ecart').textContent,
+    commentaire_ecart:document.getElementById('ecart-comment')?document.getElementById('ecart-comment').value:'',
+    signature_png_base64:document.getElementById('sig-canvas').toDataURL('image/png')
+  };
+}
+
+function showConf(ok,msg){
+  document.getElementById('conf-ok').style.display=ok?'flex':'none';
+  document.getElementById('conf-err').style.display=ok?'none':'flex';
+  if(ok)document.getElementById('conf-ok-txt').textContent=msg;
+  else document.getElementById('conf-err-txt').textContent=msg;
+}
+
+function validateCaisse(){
+  if(isSigEmpty()){
+    alert('Merci de signer avant de valider.');
+    return;
+  }
+  document.getElementById('conf-ok').style.display='none';
+  document.getElementById('conf-err').style.display='none';
+
+  generatePDF();
+
+  const payload=buildPayload();
+
+  if(!WEBHOOK_URL || WEBHOOK_URL.startsWith('REMPLACER')){
+    showConf(true,'PDF généré. (Webhook n8n non configuré pour le moment — voir commentaire en haut du script.)');
+    return;
+  }
+
+  fetch(WEBHOOK_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(r=>{
+    if(r.ok){showConf(true,'Données envoyées à la comptabilité avec succès.');}
+    else{showConf(false,'Le webhook a répondu avec une erreur (code '+r.status+').');}
+  }).catch(()=>{
+    showConf(false,"Impossible de contacter le webhook n8n. Vérifiez la connexion ou l'URL configurée.");
+  });
+}
+
+// SIGNATURE CANVAS
+let drawing=false,lx=0,ly=0;
+function initCanvas(){
+  const canvas=document.getElementById('sig-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.strokeStyle='#1a1a18';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+  function pos(e){const r=canvas.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(canvas.width/r.width),y:(t.clientY-r.top)*(canvas.height/r.height)};}
+  canvas.addEventListener('mousedown',e=>{drawing=true;const p=pos(e);lx=p.x;ly=p.y;});
+  canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;});
+  ['mouseup','mouseleave'].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false;checkReady();}));
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;},{passive:false});
+  canvas.addEventListener('touchend',()=>{drawing=false;checkReady();});
+}
+function clearSig(){document.getElementById('sig-canvas').getContext('2d').clearRect(0,0,400,90);checkReady();}
+
+// INIT
+document.getElementById('date-badge').textContent=todayStr();
+document.getElementById('sig-date').textContent=todayStr();
+const savedNom=getNomMagasin();
+if(savedNom)document.getElementById('nom-magasin').value=savedNom;
+updateLockState();
+initCanvas();
+restoreCaisse();
+calc();
+checkReady();
+</script>
+</body>
+</html>
