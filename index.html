@@ -48,6 +48,13 @@ canvas{display:block;cursor:crosshair;touch-action:none;width:100%;height:90px}
 .confirm-box{background:#EAF3DE;border-radius:8px;padding:10px 12px;font-size:13px;color:#3B6D11;display:none;align-items:center;gap:10px;margin-top:8px}
 .error-box{background:#FAECE7;border-radius:8px;padding:10px 12px;font-size:13px;color:#712B13;display:none;align-items:center;gap:10px;margin-top:8px}
 .save-notice{font-size:11px;color:#888780;text-align:center;margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.success-screen{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F4EF;z-index:10000;align-items:center;justify-content:center;padding:1.5rem}
+.success-screen.show{display:flex}
+.success-card{max-width:420px;width:100%;text-align:center}
+.success-icon{width:64px;height:64px;border-radius:50%;background:#EAF3DE;color:#3B6D11;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
+.success-title{font-size:19px;font-weight:600;margin-bottom:10px;color:#1a1a18}
+.success-text{font-size:14px;color:#5F5E5A;line-height:1.6;margin-bottom:6px}
+.success-meta{font-size:13px;color:#888780;margin-top:18px;padding-top:18px;border-top:0.5px solid #d3d1c7}
 .form-zone{position:relative}
 .form-zone.locked .lockable{opacity:0.35;pointer-events:none;user-select:none}
 .lock-overlay{display:none;align-items:center;gap:10px;background:white;border:1px dashed #d3d1c7;border-radius:12px;padding:1.25rem;margin-bottom:1rem;font-size:13px;color:#5F5E5A}
@@ -64,7 +71,18 @@ canvas{display:block;cursor:crosshair;touch-action:none;width:100%;height:90px}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<div class="success-screen" id="success-screen">
+  <div class="success-card">
+    <div class="success-icon"><i class="ti ti-circle-check" style="font-size:34px"></i></div>
+    <div class="success-title">Clôture de caisse envoyée</div>
+    <div class="success-text">Votre fiche a bien été transmise au service comptabilité.</div>
+    <div class="success-text">Vous pouvez fermer cette page.</div>
+    <div class="success-meta" id="success-meta"></div>
+  </div>
+</div>
+
+<div class="wrap" id="main-wrap">
 
   <div class="header">
     <div class="logo"><span class="gold">EDGARD</span> OPTICIENS</div>
@@ -503,6 +521,18 @@ function showConf(ok,msg){
   else document.getElementById('conf-err-txt').textContent=msg;
 }
 
+// Affiche une page de confirmation plein écran à la place du
+// formulaire après un envoi réussi (au lieu de remettre le
+// formulaire vierge sous les yeux de l'utilisateur).
+function showSuccessScreen(){
+  const magasin=document.getElementById('nom-magasin').value;
+  const date=todayStr();
+  document.getElementById('success-meta').textContent=(magasin?magasin+' — ':'')+date;
+  resetForm();
+  document.getElementById('main-wrap').style.display='none';
+  document.getElementById('success-screen').classList.add('show');
+}
+
 // Remet le formulaire à zéro (données ET localStorage) après un
 // envoi réussi, pour que le prochain magasin qui ouvre le lien
 // sur le même ordinateur ne retrouve pas les infos précédentes.
@@ -557,8 +587,7 @@ function validateCaisse(){
     body:JSON.stringify(payload)
   }).then(r=>{
     if(r.ok){
-      showConf(true,'La caisse a bien été envoyée.');
-      resetForm();
+      showSuccessScreen();
     }
     else{
       btn.disabled=false;
